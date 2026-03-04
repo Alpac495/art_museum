@@ -14,7 +14,7 @@ export function GalleryItem({ post }: { post: any }) {
         {/* 앞면: 이미지 */}
         <div className="flip-front bg-stone-900 border border-white/10 overflow-hidden">
           <img 
-            src={post.file_url} 
+            src={`${post.file_url}?v=${post.id}`} 
             alt={post.title} 
             className="w-full h-full object-cover" 
           />

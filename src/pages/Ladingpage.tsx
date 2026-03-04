@@ -83,7 +83,7 @@ export function Landing() {
           {/* 1. 중앙 이미지 박스 (상단 여백을 자동으로 확보하기 위해 relative 사용) */}
           <div className="statue-img relative z-10 flex justify-center items-center w-full h-[65vh]">
             <img 
-              src="/public/images/중세 태피스트리.png" 
+              src="/images/중세 태피스트리.png" 
               alt="중세 태피스트리"
               className="max-w-full max-h-full object-contain shadow-[0_20px_50px_rgba(0,0,0,0.5)] rounded-sm border border-white/5" 
             />
@@ -128,7 +128,7 @@ export function Landing() {
               
               {/* 실제 조각상 이미지: 박스 안을 꽉 채우도록 크기 조절 */}
               <img 
-                src="/public/images/조각상.png" 
+                src="/images/조각상.png" 
                 alt="조각상"
                 className="w-auto h-[95%] object-cover drop-shadow-[0_45px_50px_rgba(0,0,0,0.7)] z-10 select-none" 
               />
@@ -159,7 +159,7 @@ export function Landing() {
           {/* 1. 중앙 정물화 이미지 영역 */}
           <div className="relative w-full max-w-3xl aspect-video overflow-hidden rounded-sm shadow-2xl border border-white/10">
             <img 
-              src="/public/images/정물화.jpeg" 
+              src="/images/정물화.jpeg" 
               alt="정물화"
               className="w-full h-full object-cover" 
             />
