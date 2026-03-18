@@ -1,31 +1,43 @@
-import { useLayoutEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLayoutEffect, useRef } from 'react';
 
-gsap.registerPlugin(ScrollTrigger);
+export function useHeaderScroll(containerRef: React.RefObject<HTMLElement | null>) {
+  // 이전 스크롤 위치를 기억하기 위한 Ref
+  const lastScrollY = useRef(0);
 
-export function useHeaderScroll(containerRef: React.RefObject<HTMLElement|null>) {
   useLayoutEffect(() => {
-    // containerRef 내부로 GSAP 작동 범위를 제한 (다른 페이지 방해 방지)
-    if (!containerRef.current) return;
+    const header = document.querySelector(".main-header") as HTMLElement;
+    if (!header || !containerRef.current) return;
 
-    let ctx = gsap.context(() => {
-      const header = document.querySelector(".main-header");
-      if (!header) return;
+    // 초기 스타일 설정 (부드러운 이동을 위해)
+    header.style.transition = "transform 0.3s ease, opacity 0.3s ease";
 
-      ScrollTrigger.create({
-        start: "top -50", // 50px 정도 내려가면 시작
-        onUpdate: (self) => {
-          // self.direction: 1은 아래로, -1은 위로 스크롤
-          if (self.direction === 1) {
-            gsap.to(header, { yPercent: -100, opacity: 0, duration: 0.1, ease: "power2.inOut" });
-          } else {
-            gsap.to(header, { yPercent: 0, opacity: 1, duration: 0.1, ease: "power2.out" });
-          }
-        },
-      });
-    }, containerRef); // Scope 설정
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      // 50px 이상 내려갔을 때만 작동 시작
+      if (currentScrollY > 50) {
+        if (currentScrollY > lastScrollY.current) {
+          // 아래로 스크롤: 헤더 숨김
+          header.style.transform = "translateY(-100%)";
+          header.style.opacity = "0";
+        } //else {
+        //   // 위로 스크롤: 헤더 나타남
+        //   header.style.transform = "translateY(0)";
+        //   header.style.opacity = "1";
+        // }
+      } else {
+        // 최상단 근처일 때는 무조건 표시
+        header.style.transform = "translateY(0)";
+        header.style.opacity = "1";
+      }
 
-    return () => ctx.revert(); // 페이지 나갈 때 모든 ScrollTrigger 삭제
+      lastScrollY.current = currentScrollY;
+    };
+
+    // 쓰로틀링(Throttling)을 적용하면 더 최적화가 가능하지만, 
+    // 단순한 스타일 변경은 이벤트 리스너만으로도 충분히 가볍습니다.
+    window.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [containerRef]);
 }

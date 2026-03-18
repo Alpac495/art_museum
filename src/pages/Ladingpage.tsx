@@ -6,7 +6,7 @@ import { useHeaderScroll } from "../hooks/useHandleScroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
-export function Landing() {
+export default function Landing() {
   const containerRef = useRef<HTMLDivElement>(null);
   const horizontalSectionRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);

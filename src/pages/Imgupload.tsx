@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { supabase } from '../supabase/client';
+import { postgrest } from '../supabase/postrest';
+import { storage } from '../supabase/storage';
 
 export default function Imgupload() {
   const [file, setFile] = useState<File | null>(null);
@@ -24,19 +25,19 @@ export default function Imgupload() {
       const filePath = `${fileName}`;
 
       // 1. Storage 업로드
-      const { error: storageError } = await supabase.storage
+      const { error: storageError } = await storage
         .from(bucketName)
         .upload(filePath, file);
 
       if (storageError) throw storageError;
 
       // 2. Public URL 가져오기
-      const { data: { publicUrl } } = supabase.storage
+      const { data: { publicUrl } } = storage
         .from(bucketName)
         .getPublicUrl(filePath);
 
       // 3. Database 저장 (새로운 컬럼 포함)
-      const { error: dbError } = await supabase
+      const { error: dbError } = await postgrest
         .from('posts') 
         .insert([
           { 

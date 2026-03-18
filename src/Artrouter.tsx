@@ -1,19 +1,26 @@
 import { Route, Routes } from "react-router-dom";
-import {Landing} from './pages/Ladingpage';
-import {Gallery} from './pages/Gallerypage';
-import {Map} from './pages/Mappage';
-import Imgupload from './pages/Imgupload';
+import { lazy, Suspense } from 'react';
+import Gallery from "./pages/Gallerypage";
+
+    const Landing = lazy(() => import('./pages/Ladingpage'));
+    const Map = lazy(() => import('./pages/Mappage'));
+    const Imgupload = lazy(() => import('./pages/Imgupload'));
 
 
 export function Artrouter(){
+
     return(
         <>
-             <Routes>
-                <Route path="/" element={<Landing />} />
-                <Route path="/gallery" element={<Gallery />} />
-                <Route path="/map" element={<Map />} />
-                <Route path="/upload" element={<Imgupload/>} />
-            </Routes>
+            <Suspense fallback={<div className="h-screen bg-stone-900 flex items-center justify-center text-white text-2xl font-bold" >Loading...</div>}>
+                <Routes> 
+                    <Route path="/" element={<Landing />} />
+                    <Route path="/map" element={<Map />} />
+                    <Route path="/upload" element={<Imgupload/>} />
+                </Routes>
+            </Suspense> 
+                <Routes>
+                    <Route path="/gallery" element={<Gallery />} />
+                </Routes>
         </>
     )
 }
