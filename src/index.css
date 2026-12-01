@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Archivo", "Pretendard Variable", sans-serif;
+  --color-ink: #0e0d0c;
+  --color-cream: #f4efe3;
+  --color-wine: #6e1520;
+  --color-wine-bright: #7a2832;
+}
+
 /* @font-face {
   font-family: ;
   src: url();
@@ -33,4 +42,16 @@
 
 .flip-back {
   transform: rotateY(180deg); /* 뒷면은 미리 180도 돌려둠 */
+}
+
+/* 흐르는 띠(마키): 같은 내용을 두 번 이어 붙이고 절반만큼 이동해 끊김 없이 반복 */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee { animation: none; }
 }
