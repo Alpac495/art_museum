@@ -17,11 +17,8 @@ export const useArtInfiniteScroll = () => {
       let data, error;
 
       if (isInitial) {
-        // 2. [병렬화] 첫 로딩 시에는 이미 밖에서 시작된 Promise의 결과만 기다립니다.
-        // 이 덕분에 'JS 실행 완료 시점'까지 기다릴 필요가 없어집니다.
         ({ data, error } = await initialGalleryPromise);
       } else {
-        // 3. 무한 스크롤(page > 0) 시에는 기존처럼 새롭게 요청합니다.
         const from = page * 6;
         const to = from + 5;
         ({ data, error } = await postgrest
@@ -55,7 +52,6 @@ export const useArtInfiniteScroll = () => {
   }, [page, isLoading, hasMore]);
 
   useEffect(() => {
-    // page가 0이면 초기 Promise를 사용하고, 그 외엔 일반 호출을 합니다.
     fetchMoreData(page === 0);
   }, [page]);
 

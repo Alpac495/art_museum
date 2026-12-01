@@ -21,11 +21,9 @@ function App() {
     // min-h-dvh와 overflow-x-hidden으로 레이아웃 안정성 확보
     <div className={`flex flex-col min-h-dvh w-full ${isLandingPage ? 'bg-black' : 'bg-[#4A0E0E]'}`}>
       {!isupload && <Header/>}
-      {/* 메인 영역: 랜딩페이지일 때는 flex-1을 빼서 Swiper가 높이를 100% 점유하게 합니다. */}
-      <main className="w-full relative flex-1 flex flex-col items-center justify-center p-4">
+      <main className={`w-full relative flex-1 flex flex-col items-center justify-center ${isLandingPage ? 'p-0' : 'p-4'}`}>
         <Artrouter />
       </main>
-
       {!isupload && <Footer />}
     </div>
   );

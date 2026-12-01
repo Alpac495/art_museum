@@ -27,7 +27,6 @@ export function GalleryItem({ post }: { post: any }) {
               className="w-full h-full object-cover" 
               fetchPriority="high"
               decoding="async"
-              crossOrigin="anonymous"
             />
           </picture>
           <div className="absolute bottom-0 w-full p-4 bg-linear-to-t from-black to-transparent">

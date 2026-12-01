@@ -16,11 +16,9 @@ export function Artrouter(){
                     <Route path="/" element={<Landing />} />
                     <Route path="/map" element={<Map />} />
                     <Route path="/upload" element={<Imgupload/>} />
-                </Routes>
-            </Suspense> 
-                <Routes>
                     <Route path="/gallery" element={<Gallery />} />
                 </Routes>
+            </Suspense>
         </>
     )
 }

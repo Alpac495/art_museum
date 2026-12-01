@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* @font-face {
+  font-family: ;
+  src: url();
+  font-display: swap
+} */
+
 /* 전역 CSS 혹은 스타일 태그에 추가 */
 .perspective-1000 {
   perspective: 1000px; /* 입체감을 위한 원근감 설정 */

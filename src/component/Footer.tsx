@@ -2,7 +2,7 @@
 
 export function Footer(){
     return(
-        <footer className="w-full py-12 border-t bg-[#1A1A1A]">
+        <footer className="w-full py-12 bg-[#1A1A1A]">
         <div className="container mx-auto px-6">
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
             {/* 로고 및 저작권 */}

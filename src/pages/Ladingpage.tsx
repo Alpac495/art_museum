@@ -11,11 +11,22 @@ export default function Landing() {
   const horizontalSectionRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
 
+  const horizontalTriggerRef = useRef<ScrollTrigger | null>(null);
+
+  // pin된 섹션은 scrollIntoView가 위치를 잘못 계산하므로 스크롤 위치를 직접 구한다
   const scrollToId = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+    let top: number | undefined;
+
+    if (id === "s1") {
+      top = 0;
+    } else if (id === "s2") {
+      top = horizontalTriggerRef.current?.start;
+    } else {
+      const element = document.getElementById(id);
+      if (element) top = element.getBoundingClientRect().top + window.scrollY;
     }
+
+    if (top !== undefined) window.scrollTo({ top, behavior: "smooth" });
   };
 
   useHeaderScroll(containerRef);
@@ -33,7 +44,7 @@ export default function Landing() {
       // 2. Exhibition 가로 스크롤 애니메이션
       const pinSections = gsap.utils.toArray<HTMLElement>(".horizontal-item");
       
-      gsap.to(pinSections, {
+      const horizontalTween = gsap.to(pinSections, {
         xPercent: -100 * (pinSections.length - 1),
         ease: "none",
         scrollTrigger: {
@@ -46,6 +57,7 @@ export default function Landing() {
           invalidateOnRefresh: true,
         },
       });
+      horizontalTriggerRef.current = horizontalTween.scrollTrigger ?? null;
     }, containerRef);
 
     return () => ctx.revert();
@@ -105,7 +117,7 @@ export default function Landing() {
 
         </div>
       </section>
-      <section id="s2" className="horizontal-item w-screen h-screen shrink-0 flex items-center justify-center bg-[#4A0A10] px-10 md:px-20 relative">
+      <section className="horizontal-item w-screen h-screen shrink-0 flex items-center justify-center bg-[#4A0A10] px-10 md:px-20 relative">
         <div className="flex items-center justify-center w-full max-w-360 h-full">
           
           {/* 1. 왼쪽 텍스트 (25%) */}
@@ -184,7 +196,7 @@ export default function Landing() {
       </div>
 
       {/* 3. Next Section */}
-      <section id="s3" className="h-screen w-full bg-stone-900 flex items-center justify-center relative z-20">
+      <section id="s3" className="h-screen w-full bg-[#1A1A1A] flex items-center justify-center relative z-20">
         <Link to={"/gallery"}>
           <h1 className="text-white text-3xl cursor-pointer">TO MAIN MUSEUM</h1>
         </Link>
