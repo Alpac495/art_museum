@@ -69,8 +69,8 @@ export default function Imgupload() {
         fileInputRef.current.value = "";
       }
 
-    } catch (error: any) {
-      alert(error.message + ' 실패했다요.');
+    } catch (error) {
+      alert((error instanceof Error ? error.message : String(error)) + ' 실패했다요.');
     } finally {
       setLoading(false);
     }

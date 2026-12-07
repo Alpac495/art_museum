@@ -13,9 +13,3 @@ export interface Post {
   }
 
   export type Message = { role: "user" | "assistant"; content: string };
-
-  declare global {
-    interface Window {
-      __INITIAL_DATA__?: Post[]; 
-    }
-  }

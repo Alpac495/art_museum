@@ -79,7 +79,7 @@ export default function Landing() {
   }, [location.state]);
 
   useLayoutEffect(() => {
-    let ctx = gsap.context(() => {
+    const ctx = gsap.context(() => {
       // 1. Hero Section Stacking (고정) + 벗어나는 동안 아치는 커지고 타이틀은 좌우로 벌어짐
       // 고정과 애니메이션을 한 타임라인에 묶는다.
       // (고정된 요소를 trigger로 하는 별도 ScrollTrigger는 시작점이 고정 구간만큼 뒤로 밀리기 때문)
