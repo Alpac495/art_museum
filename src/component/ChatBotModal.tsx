@@ -90,7 +90,10 @@ export function ChatBotModal() {
               setMessages(prev => [...prev, {role:"user", content:input}]);
               main(input)
               .then(reply => setMessages(prev => [...prev, {role:"assistant", content:reply}]))
-              .catch(console.error);
+              .catch((err: Error) => {
+                console.error(err);
+                setMessages(prev => [...prev, {role:"assistant", content: err.message || "잠시 후 다시 시도해주세요."}]);
+              });
               setInput("");}
             }
           className="flex items-center gap-2 border-t border-white/10 px-4 py-3"

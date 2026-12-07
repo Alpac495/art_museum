@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'supabase']), // supabase/functions는 Deno 런타임 코드
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
