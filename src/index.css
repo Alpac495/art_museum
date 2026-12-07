@@ -9,41 +9,6 @@
   --color-wine-bright: #7a2832;
 }
 
-/* @font-face {
-  font-family: ;
-  src: url();
-  font-display: swap
-} */
-
-/* 전역 CSS 혹은 스타일 태그에 추가 */
-.perspective-1000 {
-  perspective: 1000px; /* 입체감을 위한 원근감 설정 */
-}
-
-.flip-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-  transform-style: preserve-3d;
-}
-
-/* 모달이 열릴 때 적용할 클래스 */
-.is-flipped {
-  transform: rotateY(180deg);
-}
-
-.flip-front, .flip-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden; /* 뒤집혔을 때 뒷면을 숨김 */
-}
-
-.flip-back {
-  transform: rotateY(180deg); /* 뒷면은 미리 180도 돌려둠 */
-}
-
 /* 흐르는 띠(마키): 같은 내용을 두 번 이어 붙이고 절반만큼 이동해 끊김 없이 반복 */
 @keyframes marquee {
   from { transform: translateX(0); }

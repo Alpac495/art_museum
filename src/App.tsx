@@ -1,5 +1,4 @@
 import { Header } from "./component/Header";
-import { Footer } from "./component/Footer";
 import { Artrouter } from './Artrouter';
 import { useLocation } from "react-router-dom";
 import { useEffect, useLayoutEffect } from "react";
@@ -25,12 +24,11 @@ function App() {
 
   return (
     // min-h-dvh와 overflow-x-hidden으로 레이아웃 안정성 확보
-    <div className={`flex flex-col min-h-dvh w-full ${isLandingPage ? 'bg-ink' : 'bg-[#4A0E0E]'}`}>
+    <div className={`flex flex-col min-h-dvh w-full bg-ink`}>
       {!isupload && <Header/>}
       <main className={`w-full relative flex-1 flex flex-col items-center justify-center ${isLandingPage ? 'p-0' : 'p-4'}`}>
         <Artrouter />
       </main>
-      {!isupload && <Footer />}
     </div>
   );
 }

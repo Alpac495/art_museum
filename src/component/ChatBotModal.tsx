@@ -27,12 +27,12 @@ export function ChatBotModal() {
         aria-label="챗봇 열기"
         onClick={() => setIsOpen(true)}
         className={cn(
-          "fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full",
-          "bg-white text-[#4A0E0E] shadow-lg transition hover:scale-105 active:scale-95",
+          "fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full px-5 py-5",
+          "bg-cream text-ink text-sm font-semibold shadow-lg transition hover:scale-105 active:scale-95",
           isOpen && "pointer-events-none scale-0 opacity-0"
         )}
       >
-        <MessageCircle className="h-6 w-6" />
+        <MessageCircle className="h-5 w-5" />
       </button>
 
       {/* 모달: 모바일은 전체 화면, md 이상은 우측 중앙 */}

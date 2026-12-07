@@ -1,62 +1,69 @@
-import { useState } from 'react';
+import type { Post } from "../types";
+import { getCategory } from "../lib/category";
+import { cn } from "../lib/utils";
 
-export function GalleryItem({ post }: { post: any }) {
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
+type Props = {
+  post: Post;
+  onOpen: (post: Post) => void;
+  eager?: boolean;
+  aspect?: string; // 그리드에서 이미지 비율을 고정할 때 (예: "aspect-3/4")
+};
 
-  const handleFlip = () => {
-    setIsFlipped(!isFlipped);
-    if (!showDetails) setShowDetails(true);
-  };
+const workNo = (post: Post) => String(post.index_num + 1).padStart(2, "0");
 
+// 그리드 보기: 이미지 + 아래 캡션
+export function GalleryItem({ post, onOpen, eager, aspect }: Props) {
   return (
-    <div 
-      className="relative w-full aspect-4/5 min-h-[450px] perspective-1000 cursor-pointer"
-      onClick={handleFlip}
-    >
-      <div className={`flip-card-inner w-full h-full ${isFlipped ? 'is-flipped' : ''}`}>
-        
-        {/* 앞면: 항상 렌더링 */}
-        <div className="flip-front bg-stone-900 border border-white/10 overflow-hidden">
-          <picture>
-            <img 
-              src={`${post.file_url}?v=${post.id}`} 
-              alt={post.title} 
-              width={350}
-              height={450}
-              className="w-full h-full object-cover" 
-              fetchPriority="high"
-              decoding="async"
-            />
-          </picture>
-          <div className="absolute bottom-0 w-full p-4 bg-linear-to-t from-black to-transparent">
-            <p className="text-white text-sm font-light italic">{post.title}</p>
-          </div>
-        </div>
-
-        {/* 뒷면: 한 번이라도 클릭했을 때만 렌더링 시작 */}
-         {showDetails && (
-          <div className="flip-back bg-stone-900 border border-white/20 p-6 flex flex-col justify-center text-left">
-            <div className="border-l border-white/30 pl-4">
-              <p className="text-stone-500 text-[10px] uppercase tracking-tighter">Artist</p>
-              <h4 className="text-white text-lg font-light mb-4">{post.artist_name}</h4>
-              
-              <p className="text-stone-500 text-[10px] uppercase tracking-tighter">Title</p>
-              <h4 className="text-base text-white mb-4">{`<${post.title} >`}</h4>
-              
-              <p className="text-stone-400 text-xs leading-relaxed font-light">
-                {post.materials} <br />
-                {post.production_year} <br />
-                {`${post.dimensions}`}
-              </p>
-            </div>
-            <p className="mt-6 text-stone-500 text-[11px] leading-relaxed italic line-clamp-4">
-              {post.content}
-            </p>
-          </div>
-        )}
-
+    <button type="button" onClick={() => onOpen(post)} className="group block w-full text-left">
+      <div className="overflow-hidden bg-stone-900">
+        <img
+          src={`${post.file_url}?v=${post.id}`}
+          alt={post.title}
+          className={cn(
+            "block w-full h-auto object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]",
+            aspect ?? "min-h-60"
+          )}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
       </div>
-    </div>
+      <p className="mt-4 font-display text-[11px] font-semibold tracking-[0.18em] text-cream/50">
+        {workNo(post)} — {getCategory(post)}
+      </p>
+      <h3 className="mt-1.5 text-xl font-semibold text-cream group-hover:text-cream/80 transition-colors">
+        {post.title}
+      </h3>
+      <p className="mt-1 text-sm text-cream/50">
+        {post.artist_name} · {post.production_year}
+      </p>
+    </button>
+  );
+}
+
+// 리스트 보기: 한 줄 요약
+export function GalleryRow({ post, onOpen }: Props) {
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(post)}
+      className="group grid w-full grid-cols-[2.5rem_5rem_1fr] md:grid-cols-[3rem_7rem_1fr_12rem_5rem] items-center gap-4 md:gap-6 border-b border-cream/10 py-4 text-left hover:bg-cream/3 transition-colors"
+    >
+      <span className="font-display text-xs font-semibold tracking-[0.18em] text-cream/40">{workNo(post)}</span>
+      <img
+        src={`${post.file_url}?v=${post.id}`}
+        alt={post.title}
+        className="aspect-4/3 w-full object-cover bg-stone-900"
+        loading="lazy"
+        decoding="async"
+      />
+      <span>
+        <span className="block text-lg font-semibold text-cream">{post.title}</span>
+        <span className="block text-sm text-cream/50">{post.artist_name}</span>
+      </span>
+      <span className="hidden md:block font-display text-[11px] font-semibold tracking-[0.18em] text-cream/50">
+        {getCategory(post)}
+      </span>
+      <span className="hidden md:block text-sm text-cream/50 text-right">{post.production_year}</span>
+    </button>
   );
 }

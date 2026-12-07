@@ -45,6 +45,7 @@ export default function Landing() {
   const marqueeRef = useRef<HTMLDivElement>(null);
 
   const horizontalTriggerRef = useRef<ScrollTrigger | null>(null);
+  const featuredTriggerRef = useRef<ScrollTrigger | null>(null);
 
   // pin된 섹션은 고정(fixed) 상태일 때 getBoundingClientRect가 화면 기준 위치를 돌려주므로
   // 섹션 위치를 ScrollTrigger가 계산해 둔 start 값으로 구한다
@@ -55,6 +56,8 @@ export default function Landing() {
       top = 0;
     } else if (id === "s2") {
       top = horizontalTriggerRef.current?.start;
+    } else if (id === "s3") {
+      top = featuredTriggerRef.current?.start;
     } else {
       const element = document.getElementById(id);
       if (element) top = element.getBoundingClientRect().top + window.scrollY;
@@ -147,6 +150,24 @@ export default function Landing() {
           toggleActions: "play none none reverse",
         },
       });
+
+      // 4. Visit이 Featured를 덮으며 올라옴
+      // Featured가 화면을 꽉 채운 순간부터 화면 높이만큼만 고정하고, 그동안 살짝 축소·어둡게
+      const featuredTimeline = gsap
+        .timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: ".featured-section",
+            start: "top top",
+            end: "bottom top",
+            pin: true,
+            pinSpacing: false,
+            scrub: true,
+          },
+        })
+        .to(".featured-inner", { scale: 0.95 }, 0)
+        .to(".featured-dim", { opacity: 0.6 }, 0);
+      featuredTriggerRef.current = featuredTimeline.scrollTrigger ?? null;
     }, containerRef);
 
     return () => ctx.revert();
@@ -318,6 +339,8 @@ export default function Landing() {
       {/* 3. Featured Section: 띠와 함께 가로 스크롤을 덮으며 올라오는 마스터피스(천사상) */}
       {/* 하이라이트: 버건디 작품들과 대비되도록 검은 전시실에 조명 하나만 비춘 분위기 */}
       <section id="s3" className="featured-section relative z-20 w-full h-screen overflow-hidden bg-ink">
+        {/* Visit이 덮는 동안 살짝 작아지는 래퍼 (pin된 섹션 자체에는 transform을 주지 않는다) */}
+        <div className="featured-inner relative h-full origin-center">
         {/* 조각상 뒤에서 위로부터 떨어지는 따뜻한 스포트라이트 */}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_80%_at_50%_0%,rgba(244,239,227,0.22)_0%,rgba(244,239,227,0.06)_45%,transparent_75%)]" />
         {/* 들어올 때 살짝 줌아웃되는 래퍼 (GSAP이 scale을 조절) */}
@@ -375,19 +398,32 @@ export default function Landing() {
             </div>
           </div>
         </div>
+        {/* Visit이 덮는 동안 점점 어두워지는 막 */}
+        <div className="featured-dim pointer-events-none absolute inset-0 bg-ink opacity-0" />
+        </div>
       </section>
 
-      {/* 4. Visit Section */}
-      <section id="s4" className="visit-section relative z-20 w-full min-h-screen flex items-end overflow-hidden">
+      {/* 4. Visit Section: 고정된 Featured 위를 덮으며 올라옴 */}
+      <section id="s4" className="visit-section relative z-30 w-full min-h-screen flex items-end overflow-hidden">
         <video autoPlay muted loop playsInline className="absolute inset-0 w-full h-full object-cover">
           <source src="/videos/landing_video.mp4" type="video/mp4" />
         </video>
         <div className="absolute inset-0 bg-black/60" />
 
-        <div className="relative z-10 w-full px-6 md:px-10 pb-12 flex flex-col md:flex-row md:items-end justify-between gap-10">
+        <div className="relative z-10 w-full px-6 md:px-10 pb-12 flex flex-col md:flex-row-reverse md:items-end justify-between gap-10">
           <Link to="/gallery" className="group">
-            <h2 className="font-display font-black uppercase text-cream leading-none tracking-[-0.045em] text-7xl md:text-9xl group-hover:opacity-80 transition-opacity">
-              Visit<span className="inline-block ml-4 text-5xl md:text-7xl transition-transform group-hover:translate-x-2">→</span>
+            {/* leading-none이어도 글자 아래에 디센더 여백(약 0.17em)이 남는다.
+                옆 항목 값 텍스트의 아래 여백(약 5px)만큼만 남기고 내려서 글자 밑선을 맞춘다 */}
+            <h2 className="font-display font-black uppercase text-cream leading-none tracking-[-0.045em] text-7xl md:text-9xl md:translate-y-[calc(0.17em-5px)] group-hover:opacity-80 transition-opacity">
+              Visit
+              {/* 반으로 잘린 화살표(아래쪽 날개 없음): 축의 아래 끝이 글자 밑선에 닿도록 baseline 정렬 */}
+              <svg
+                viewBox="0 0 120 50"
+                aria-hidden="true"
+                className="inline-block align-baseline ml-[0.15em] w-[0.96em] h-[0.4em] fill-current transition-transform duration-300 group-hover:translate-x-[0.08em]"
+              >
+                <polygon points="0,50 120,50 82,12 73.5,20.5 91,38 0,38" />
+              </svg>
             </h2>
           </Link>
 
@@ -404,12 +440,6 @@ export default function Landing() {
                 <span className="mt-1 block text-sm font-semibold text-cream">{value}</span>
               </div>
             ))}
-            <Link
-              to="/gallery"
-              className="rounded-full bg-cream px-6 py-3 font-display text-xs font-bold tracking-[0.08em] text-ink hover:bg-white transition-colors"
-            >
-              ENTER GALLERY →
-            </Link>
           </div>
         </div>
       </section>

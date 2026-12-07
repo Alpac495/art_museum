@@ -13,5 +13,4 @@ export const postgrest = new PostgrestClient(`${supabaseUrl}/rest/v1`, {
   export const initialGalleryPromise = postgrest
   .from('posts')
   .select('*')
-  .order('index_num', { ascending: true })
-  .range(0, 5);
+  .order('index_num', { ascending: true });
