@@ -12,4 +12,5 @@ export interface Post {
     index_num: number;
   }
 
-  export type Message = { role: "user" | "assistant"; content: string };
+  export type Message = { 
+    role: "user" | "assistant"; content: string;  error? : boolean};

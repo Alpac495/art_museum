@@ -1,13 +1,53 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { cn } from "../lib/utils";
 import { main } from "../hooks/useChatBot";
 import { type Message} from "../types";
 
+gsap.registerPlugin(useGSAP);
+
+// 답변을 기다리는 동안 보여주는 점 세 개
+function TypingDots() {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useGSAP(() => {
+    // 동작 줄이기를 켠 사용자에게는 멈춘 점만 보여준다
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.to(".dot", { y: -4, opacity: 1, duration: 0.4, ease: "sine.inOut", stagger: { each: 0.15, repeat: -1, yoyo: true } });
+    });
+  }, { scope: ref });
+
+  return (
+    <div
+      ref={ref}
+      role="status"
+      aria-label="답변 작성 중"
+      className="mt-3 flex w-fit gap-1 rounded-2xl rounded-tl-sm bg-white/10 px-4 py-3"
+    >
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="dot h-1.5 w-1.5 rounded-full bg-white opacity-40" />
+      ))}
+    </div>
+  );
+}
+
 export function ChatBotModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] =  useState<Message[]>([])
+  const [isLoading, setIsLoading] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // 메시지가 추가되거나 로딩 표시가 뜨거나 창을 열면 맨 아래로 스크롤
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !isOpen) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    list.scrollTo({ top: list.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" });
+  }, [messages, isLoading, isOpen]);
 
   // ESC로 닫기
   useEffect(() => {
@@ -62,7 +102,7 @@ export function ChatBotModal() {
         </div>
 
         {/* 메시지 영역 */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+        <div ref={listRef} className="flex-1 overflow-y-auto px-5 py-4">
           <div className="max-w-[80%] rounded-2xl rounded-tl-sm bg-white/10 px-4 py-2 text-sm leading-relaxed">
             안녕하세요! 작품에 대해 궁금한 점을 물어보세요.
           </div>
@@ -79,21 +119,29 @@ export function ChatBotModal() {
               {m.content}
               </div>
             ))}
-          
+          {isLoading && <TypingDots />}
         </div>
 
         {/* 입력창 */}
         <form
           onSubmit={
             (e) => {e.preventDefault();
-              if(!input.trim())return;
-              setMessages(prev => [...prev, {role:"user", content:input}]);
-              main(input)
+              if(!input.trim() || isLoading)return;
+              const question:Message = {role:"user", content:input};
+              const next = [...messages, question];
+              setMessages(next);
+              setIsLoading(true);
+              main(next.filter(m => !m.error).map(({ role, content }) => ({ role, content })))
               .then(reply => setMessages(prev => [...prev, {role:"assistant", content:reply}]))
               .catch((err: Error) => {
                 console.error(err);
-                setMessages(prev => [...prev, {role:"assistant", content: err.message || "잠시 후 다시 시도해주세요."}]);
-              });
+                // 실패한 질문도 error로 표시해 다음 요청의 대화 이력에서 뺀다 (남겨두면 다음 질문까지 계속 거부될 수 있음)
+                setMessages(prev => [
+                  ...prev.map(m => m === question ? {...m, error: true} : m),
+                  {role:"assistant", content: err.message || "잠시 후 다시 시도해주세요.", error: true},
+                ]);
+              })
+              .finally(() => setIsLoading(false));
               setInput("");}
             }
           className="flex items-center gap-2 border-t border-white/10 px-4 py-3"
@@ -103,12 +151,14 @@ export function ChatBotModal() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="메시지를 입력하세요"
+            maxLength={1000} // Edge Function의 MAX_INPUT_LENGTH와 같은 값
             className="flex-1 rounded-full bg-white/10 px-4 py-2 text-sm outline-none placeholder:text-white/40 focus:bg-white/15"
           />
           <button
             type="submit"
             aria-label="보내기"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#4A0E0E] transition hover:scale-105"
+            disabled={isLoading}
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#4A0E0E] transition hover:scale-105 disabled:pointer-events-none disabled:opacity-40"
           >
             <Send className="h-4 w-4" />
           </button>
